@@ -1,0 +1,7 @@
+node_modules/
+target/
+src-tauri/gen/
+installer/remove.nsh
+installer/*.exe
+.env
+__pycache__/
