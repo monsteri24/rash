@@ -389,7 +389,7 @@ async function checkRelease() {
   const r = await api("release");
   if (!/^\d+\.\d+\.\d+$/.test(r.version)) throw Error("Invalid release");
   const newer =
-    r.version.localeCompare("2.0.0", undefined, { numeric: true }) > 0;
+    r.version.localeCompare("3.0.0", undefined, { numeric: true }) > 0;
   if (newer) status("Rash " + r.version + " available");
   return newer ? r : null;
 }

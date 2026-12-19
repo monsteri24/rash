@@ -37,7 +37,7 @@ const child = cp.spawn(process.execPath, ["companion/server.cjs"], {
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM,
-    headless: true,
+    headless: true, args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"],
   });
   try {
     async function open(name) {
@@ -48,6 +48,13 @@ const child = cp.spawn(process.execPath, ["companion/server.cjs"], {
       p.on("pageerror", (e) => {
         errors.push(e.message);
         console.log(e.message);
+      });
+      await p.addInitScript(()=>{
+        const start=AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start=function(...args){window.heardAudio=true;return start.apply(this,args);};
+        const media=navigator.mediaDevices;
+        const open=media.getUserMedia.bind(media);
+        media.getUserMedia=async opts=>window.mic=await open(opts);
       });
       await p.goto(origin);
       await p.click('[title="Account"]');
@@ -83,6 +90,40 @@ const child = cp.spawn(process.execPath, ["companion/server.cjs"], {
     await pro.press("#editor","Control+Space");
     await pro.getByRole("button",{name:"println",exact:true}).click();
     assert.equal(await pro.inputValue("#editor"),"println");
+    await free.click('[title="Presets"]');
+    await free.waitForSelector("#subscriptions[open] .recommended.tier-1");
+    await free.keyboard.press("Escape");
+    await pro.click('[title="Presets"]');
+    await pro.getByText("Create clicker.py").click();
+    assert.match(await pro.inputValue("#editor"), /root.mainloop/);
+    await pro.evaluate(()=>document.dispatchEvent(new KeyboardEvent("keydown",{key:"ö",ctrlKey:true})));
+    assert.ok(await pro.isVisible("#terminalPanel"));
+    for (const mode of ["Text chat","Voice chat"]) {
+      for (const page of [p,b]) {
+        await page.click('[title="Chat"]');
+        await page.getByText(mode,{exact:true}).click();
+      }
+      await p.getByText("Create chat",{exact:true}).click();
+      const invite=await p.getByLabel("Private invite code").inputValue();
+      await b.getByLabel("Invite code").fill(invite);
+      await b.getByText("Join chat",{exact:true}).click();
+      if(mode==="Text chat"){
+        await p.getByLabel("Message",{exact:true}).fill("Hello world");
+        await p.getByText("Send",{exact:true}).click();
+        await b.getByText("Hello world").waitFor();
+      }else{
+        await b.getByText("Voice · connected",{exact:true}).waitFor({timeout:12000});
+        await b.waitForFunction(()=>window.heardAudio);
+        await p.waitForFunction(()=>window.heardAudio);
+        await p.getByText("Mute",{exact:true}).click();
+        await p.getByText("Unmute",{exact:true}).waitFor();
+      }
+      for(const page of [p,b]){
+        await page.getByText(mode==="Text chat"?"Leave chat":"End call",{exact:true}).click();
+        await page.click('[title="Account"]');
+        if(mode==="Voice chat")assert.equal(await page.evaluate(()=>window.mic.getTracks()[0].readyState),"ended");
+      }
+    }
     await p.click("#welcomeNew");
     await p.selectOption("#fileLang", "Thor");
     await p.click("#accept");
@@ -105,13 +146,14 @@ const child = cp.spawn(process.execPath, ["companion/server.cjs"], {
     await p.waitForFunction(() => editor.value.includes("Changed"));
     await p.click('[title="Time Machine"]');
     await p.screenshot({ path: "/tmp/editor2.png" });
-    await p.click('[title="Subscriptions"]');
+    await p.click('[title="Plans"]');
     await p.screenshot({ path: "/tmp/plans2.png" });
     await p.keyboard.press("Escape");
-    await p.click('[title="Appearance"]');
+    await p.click('[title="Settings"]');
     await p
-      .selectOption("#content select:first-of-type", "Ocean")
+      .selectOption("#themeChoice", "Ocean")
       .catch(() => {});
+    await p.click("#doneSettings");
     await p.keyboard.press("F11");
     await p.keyboard.press("Escape");
     await p.bringToFront();

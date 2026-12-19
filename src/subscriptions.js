@@ -17,13 +17,14 @@ const featureLists = [
   ],
   [
     ["Smart autocomplete", false],
+    ["Python project presets", false],
     ["AI Assistant · own model", false],
     ["Server sync · self-hosted", false],
     ["Remote development", true],
   ],
   [
     ["CrossWork · self-hosted", false],
-    ["Voice & project chat", true],
+    ["Voice & project chat", false],
     ["Screen sharing", true],
     ["Team management", true],
   ],
@@ -39,14 +40,14 @@ function node(tag, className, value) {
   if (value !== undefined) el.textContent = value;
   return el;
 }
-function renderSubscriptions(groups = false) {
-  $("individualPlans").setAttribute("aria-pressed", String(!groups));
-  $("groupPlans").setAttribute("aria-pressed", String(groups));
+function renderSubscriptions(yearly = false) {
+  $("monthlyPlans").setAttribute("aria-pressed", String(!yearly));
+  $("yearlyPlans").setAttribute("aria-pressed", String(yearly));
   const grid = $("planCards");
   grid.replaceChildren();
-  const ids = groups
-    ? ["pro-family", "premier-family", "company"]
-    : ["free", "pro", "premier"];
+  const ids = ["free","pro","premier"];
+  if (!yearly) ids.push("company");
+  const period = yearly ? "/ year" : "/ month";
   for (const id of ids) {
     const plan = RashPlans.plans.find((p) => p.id === id);
     const card = node("article", "plan-card tier-" + plan.level);
@@ -64,15 +65,15 @@ function renderSubscriptions(groups = false) {
     top.append(title, seat);
     const summary = node("p", "plan-summary", descriptions[id]);
     const price = node("div", "plan-price");
-    const amount = node("strong", "plan-amount", RashPlans.euro(plan.cents));
-    price.append(amount, node("span", "plan-period", "/ month"));
+    const amount = node("strong", "plan-amount", RashPlans.euro(plan.cents * (yearly ? 12 : 1)));
+    price.append(amount, node("span", "plan-period", period));
     const action = node(
       "button",
       "plan-action",
-      id === activePlan().id ? "Current plan" : id === "free" ? "Free tier" : "Preview checkout",
+      plan.level === activePlan().level ? "Current plan" : id === "free" ? "Free tier" : "Preview checkout",
     );
-    action.disabled = id === "free" || id === activePlan().id;
-    if (id !== "free") action.onclick = () => checkoutPreview(plan);
+    action.disabled = id === "free" || plan.level === activePlan().level;
+    if (id !== "free") action.onclick = () => checkoutPreview(plan, yearly);
     const divider = node("div", "plan-divider");
     const includes = node(
       "h3",
@@ -126,16 +127,12 @@ function renderSubscriptions(groups = false) {
           action.disabled = true;
           return;
         }
-        action.disabled = id === activePlan().id;
+        action.disabled = plan.level === activePlan().level;
         total.textContent = String(75 + n) + " users total";
         amount.textContent = RashPlans.euro(RashPlans.companyPrice(n));
       });
       calc.append(seatRow, total, note);
       card.append(calc);
-    } else if (groups) {
-      card.append(
-        node("p", "plan-fixed", "Fixed monthly price for the group."),
-      );
     }
     if (requiredFeature && plan.level === RashPlans.features[requiredFeature]) {
       card.classList.add("recommended");
@@ -144,7 +141,7 @@ function renderSubscriptions(groups = false) {
     grid.append(card);
   }
 }
-const featureLabel = { aiAssistant: "AI Assistant", sync: "Cloud Sync",
+const featureLabel = { presets:"Presets", voice:"Voice chat", projectChat:"Text chat", aiAssistant: "AI Assistant", sync: "Cloud Sync",
   crosswork: "CrossWork", autocomplete: "Autocomplete" };
 let requiredFeature = null;
 function activePlan() {
@@ -158,14 +155,14 @@ function refreshAccess() {
 function openPlans(feature = null) {
   requiredFeature = feature;
   const plan = activePlan();
-  const group = plan.users > 1;
+
   $("settingsDialog").close();
   const minimum = feature && RashPlans.plans.find(p =>
-    p.level === RashPlans.features[feature] && (p.users > 1) === group);
+    p.level === RashPlans.features[feature]);
   document.querySelector(".subscription-heading p").textContent = feature
     ? featureLabel[feature] + " requires " + minimum.name + " or higher. Your plan is " + plan.name + "."
-    : "Find the right workspace for your projects.";
-  renderSubscriptions(group);
+    : "Choose a plan. Company is available monthly only.";
+  renderSubscriptions();
   if (!subscriptionDialog.open) subscriptionDialog.showModal();
   subscriptionDialog.scrollTop = 0;
   document.querySelector(".subscription-content").scrollTop = 0;
@@ -212,23 +209,32 @@ $("backSettings").onclick = () => {
   $("settingsDialog").showModal();
 };
 $("closeSubscriptions").onclick = () => subscriptionDialog.close();
-$("individualPlans").onclick = () => renderSubscriptions(false);
-$("groupPlans").onclick = () => renderSubscriptions(true);
+$("monthlyPlans").onclick = () => renderSubscriptions(false);
+$("yearlyPlans").onclick = () => renderSubscriptions(true);
 subscriptionDialog.addEventListener("close", () => {
   if (!$("settingsDialog").open) $("settingsToggle").focus();
 });
-function checkoutPreview(plan) {
+function checkoutPreview(plan, yearly) {
+  if (yearly && plan.id === "company") return;
   const dialog = document.createElement("dialog");
   dialog.className = "checkout";
   document.body.append(dialog);
   add(dialog, "h2", plan.name);
-  add(
-    dialog,
-    "p",
-    plan.id === "company"
-      ? document.querySelector(".tier-3 .plan-amount").textContent + " / month"
-      : RashPlans.euro(plan.cents) + " / month",
-  );
+  const total = add(dialog,"p","","checkout-total");
+  if (plan.id === "company") {
+    total.textContent = document.querySelector(".tier-3 .plan-amount").textContent + " / month";
+  } else {
+    const family = RashPlans.plans.find(p => p.id === plan.id + "-family");
+    const options = ["Individual", "Family & Friends"];
+    function change(v) {
+      const selected = v === options[1] ? family : plan;
+      total.textContent = RashPlans.euro(selected.cents * (yearly ? 12 : 1)) +
+        (yearly ? " / year" : " / month") + (selected.users === 5 ? " · Up to 5 users" : " · 1 user");
+    }
+    const select = choice("Membership",options,change,dialog);
+    select.value = options[activePlan().users === 5 ? 1 : 0];
+    change(select.value);
+  }
   add(dialog, "p", "Payment preview · no purchase or charge");
   const info = add(
     dialog,

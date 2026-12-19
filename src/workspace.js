@@ -80,9 +80,9 @@ $("gitTab").onclick = () => selectPanel("git");
 $("hidePanel").onclick = hidePanel;
 document.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog[open]")) return;
-  if ((e.ctrlKey || e.metaKey) && e.key === String.fromCharCode(96)) {
+  if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === "ö" || (e.code === "Semicolon" && e.key === "Unidentified"))) {
     e.preventDefault();
-    togglePanel("terminal");
+    if (!e.repeat) togglePanel("terminal");
   }
 });
 function output(s) {

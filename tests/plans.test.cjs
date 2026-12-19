@@ -41,3 +41,9 @@ test("Company bulk seats", () => {
   assert.throws(() => companyPrice(-1));
   assert.equal(euro(9499), "94,99 €");
 });
+test("Presets start at Pro and chat starts at Premier",()=>{
+  for (const plan of plans) {
+    assert.equal(hasFeature(plan.id,"presets"),plan.level>=1);
+    for(const feature of ["voice","projectChat"])assert.equal(hasFeature(plan.id,feature),plan.level>=2);
+  }
+});

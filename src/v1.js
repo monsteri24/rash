@@ -8,19 +8,6 @@ function releaseUnused(ids) {
   if (unused.length)
     invoke("release_files", { ids: unused }).catch((e) => status(String(e)));
 }
-$("sample").onclick = () =>
-  makeDoc(
-    "main.rs",
-    `fn main() {
-    let languages = ["Rust", "Python", "TypeScript"];
-
-    for language in languages {
-        println!("Hello from {}!", language);
-    }
-}
-`,
-    { original: "" },
-  );
 $("filter").oninput = drawLists;
 $("filter").onkeydown = (e) => {
   if (e.key === "Escape") {

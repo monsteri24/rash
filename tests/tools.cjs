@@ -10,7 +10,7 @@ const { chromium } = require("playwright"),
     p.setDefaultTimeout(4000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(String(e)));
-    await p.goto("file://" + path.resolve("../Rash-V2.html"));
+    await p.goto("file://" + path.resolve("src/index.html"));
     const rail = (name) => p.click('[title="' + name + '"]');
     await p.click("#welcomeNew");
     await p.fill("#answer", "hello.html");
@@ -29,7 +29,7 @@ const { chromium } = require("playwright"),
     await rail("Focus sessions");
     await p.getByText("Start focus").click();
     assert.match(await p.innerText(".clock"), /Focus/);
-    await rail("Subscriptions");
+    await rail("Plans");
     await p.locator(".tier-1 .plan-action").click();
     await p.getByText("Card", { exact: true }).click();
     assert.match(await p.innerText(".checkout"), /No card data/);

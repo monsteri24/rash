@@ -1,4 +1,4 @@
-RASH V2  |  Windows x64 🦅
+RASH V3  |  Windows x64 🦅
 
 1. Avaa Rash Windowsin Käynnistä-valikosta.
    Jätä WebView2Loader.dll samaan kansioon. Vaatii WebView2 Runtimen.
@@ -17,8 +17,8 @@ python, node, rustc, gcc tai g++ on PATHissa. Käytä vain luotettua koodia.
 HTML ja CSS avautuvat esikatseluun. Avaa projektiin liittyvät CSS- ja
 JS-tiedostot välilehdille. JS on oletuksena pois. Ulkoiset resurssit ja
 monimutkaiset verkkosovellukset eivät kuulu esikatselun piiriin.
-F11 avaa Zen-tilan. Esc palauttaa näkymän. Appearance sisältää värit,
-automaattitallennuksen ja asettelut. Vedä paneelien reunoista.
+F11 avaa Zen-tilan. Esc palauttaa näkymän. Settings sisältää teemat,
+automaattitallennuksen ja asettelut. Ctrl+Ö avaa ja sulkee terminaalin. Vedä paneelien reunoista.
 Time Machine säilyttää avointen välilehtien viimeiset enintään 60 versiota
 muistissa rajatusti. Sulkeminen poistaa historian. Tee erilliset varmuuskopiot.
 
@@ -47,3 +47,16 @@ Kokeiluversio. Ohjelmaa ei ole allekirjoitettu tai käynnistetty Windowsissa.
 Tilaus määräytyy Companion-tilin mukaan. Ilman tilausta käytössä on Free.
 Pro sisältää AI Assistantin, Cloud Syncin ja automaattisen täydennyksen
 (Ctrl+Space). CrossWork vaatii Premierin. Lukittu toiminto avaa tilauslistan.
+
+V3
+Plans näyttää kuukausi- ja vuosihinnan. Vuosi maksaa 12 kuukausimaksua.
+Valitse Individual tai Family & Friends maksun esikatselussa.
+Premier Company on saatavilla vain kuukausittain.
+Presets luo uuden Python-tiedoston. Asenna Python 3 ja Tkinter.
+Rashin Run pysäyttää ohjelman 30 sekunnin jälkeen. Voit käynnistää
+tallennetun tiedoston myös erikseen Pythonilla.
+Chat vaatii Premierin ja yhteisen Companion-palvelimen. Jaa kutsukoodi vain
+luotetuille henkilöille. Tekstihuone säilyttää 100 viestiä muistissa enintään
+vuorokauden. Äänipuhelu kestää enintään tunnin ja siihen voi osallistua kaksi
+käyttäjää. Companion välittää äänen ja voi lukea viestit. Sulje puhelu
+End call -painikkeesta. Äänipuhelu päättyy, kun vaihdat työkalua.

@@ -12,6 +12,7 @@ function planFor(name) {
   const id = assignments && Object.hasOwn(assignments, name) ? assignments[name] : null;
   return plans.plans.some(p => p.id === id) ? id : "free";
 }
+const chats = new Map();
 const sessions = new Map(),
   rooms = new Map(),
   attempts = new Map();
@@ -63,11 +64,56 @@ async function handle(route, b, auth) {
   }
   if (route === "release")
     return {
-      version: env.RASH_VERSION || "2.0.0",
+      version: env.RASH_VERSION || "3.0.0",
       url: env.RASH_RELEASE || "",
     };
   const user = sessions.get(auth);
   requireOk(user && user.expires > Date.now(), "Sign in via Account first");
+  if (["chatCreate","chatSend","chatRead","voiceFrame","voiceJoin","voiceLeave"].includes(route)) {
+    const voice = b.mode === "voice";
+    requireOk(voice || b.mode === "text");
+    requireOk(plans.hasFeature(planFor(user.name), voice?"voice":"projectChat"),"Premier required");
+    if (route==="chatCreate") {
+      requireOk(chats.size<128,"Chat limit reached");
+      const code=token();
+      chats.set(code,{peers:new Map(),mode:b.mode,messages:[],seq:0,expires:Date.now()+(voice?3600000:86400000)});
+      return {code};
+    }
+    const room=chats.get(b.code);
+    requireOk(room && room.mode===b.mode && room.expires>Date.now(),"Invite invalid or expired");
+    if(voice){
+      requireOk(["voiceJoin","voiceFrame","voiceLeave"].includes(route));
+      if(route==="voiceLeave"){
+        if(room.peers.has(auth))chats.delete(b.code);
+        return {};
+      }
+      if(route==="voiceJoin"){
+        requireOk(room.peers.size<2 && !room.peers.has(auth),"Call is full");
+        room.peers.set(auth,{last:Date.now(),frames:[]});
+        return {};
+      }
+      const self=room.peers.get(auth);
+      requireOk(self && Number.isSafeInteger(b.last),"Call ended");
+      requireOk(typeof b.packet==="string" && (!b.packet || (b.packet.length===10924 && /^[a-zA-Z0-9+/]+=\s*$/.test(b.packet))));
+      const peer=[...room.peers.values()].find(p=>p!==self);
+      self.last=Date.now();
+      if(peer && self.last-peer.last>20000){chats.delete(b.code);throw Error("Peer disconnected");}
+      if(b.packet && peer){
+        self.frames.push({packet:b.packet,id:++room.seq});
+        if(self.frames.length>3)self.frames.shift();
+      }
+      return {connected:!!peer,frames:peer?peer.frames.filter(f=>f.id>b.last):[]};
+    }
+    requireOk(["chatRead","chatSend"].includes(route));
+    if(route==="chatRead"){
+      requireOk(Number.isSafeInteger(b.last)&&b.last>=0);
+      return {messages:room.messages.filter(m=>m.id>b.last)};
+    }
+    requireOk(typeof b.data==="string" && b.data.trim().length && b.data.length<=1000);
+    room.messages.push({name:user.name,id:++room.seq,data:b.data});
+    if(room.messages.length>100)room.messages.shift();
+    return {};
+  }
   const gates = {upload:"sync", download:"sync", models:"aiAssistant", ai:"aiAssistant",
     room:"crosswork", exchange:"crosswork"};
   if (Object.hasOwn(gates, route))
@@ -180,7 +226,7 @@ async function handle(route, b, auth) {
   }
 }
 setInterval(() => {
-  for (const map of [sessions, rooms])
+  for (const map of [sessions, rooms, chats])
     for (const [k, v] of map) if (v.expires < Date.now()) map.delete(k);
   attempts.clear();
 }, 60000).unref();

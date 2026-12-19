@@ -1,6 +1,6 @@
 {
   "productName": "Rash",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "identifier": "dev.rash.editor",
   "build": {"frontendDist": "../src"},
   "app": {

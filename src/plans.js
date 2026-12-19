@@ -35,6 +35,7 @@
     debugger: 0,
     themes: 0,
     extensions: 0,
+    presets: 1,
     autocomplete: 1,
     aiAssistant: 1,
     aiCompletion: 1,

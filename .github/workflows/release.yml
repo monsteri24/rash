@@ -1,4 +1,4 @@
-name: Publish Rash V2 installer
+name: Publish Rash V3 installer
 on:
   push:
     branches: [main]
@@ -15,9 +15,9 @@ jobs:
           persist-credentials: false
       - name: Assemble and verify Windows installer
         run: |
-          cat installer/payload/part[0-9] > Rash-V2-Setup.exe
-          echo '92f6b71a9e2617efa725076c281036c22141e5f0cd9d7967d20fa484fc25fcc6  Rash-V2-Setup.exe' | sha256sum --check
-      - name: Publish V2
+          cat installer/payload/part[0-9] > Rash-V3-Setup.exe
+          echo '8f0c3367f8c790924ce8e4a80a922ae0aaded73080a80bc3381d65c162e53ede  Rash-V3-Setup.exe' | sha256sum --check
+      - name: Publish V3
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v2 Rash-V2-Setup.exe --target "$GITHUB_SHA" --title 'Rash V2' --notes 'Windows x64 installer. Requires WebView2 Runtime. Unsigned build.'
+        run: gh release create v3 Rash-V3-Setup.exe --target "$GITHUB_SHA" --title 'Rash V3' --notes 'Windows x64 installer. Requires WebView2 Runtime. Unsigned build.'

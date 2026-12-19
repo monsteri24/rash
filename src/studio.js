@@ -222,7 +222,7 @@ function palette() {
   s.focus();
 }
 $("palette").onclick = palette;
-const zen = () => document.body.classList.toggle("zen");
+const zen = () => { if ($("dockTitle").textContent === "Chat") hideDock(); document.body.classList.toggle("zen"); };
 document.addEventListener(
   "keydown",
   (e) => {
@@ -251,7 +251,8 @@ const themes = {
   Light: ["#fafbfc", "#eaf0f3", "#006b66", "#172934"],
 };
 function theme(name) {
-  const colors = themes[name] || readPref("custom", themes.Midnight);
+  if (!Object.hasOwn(themes, name)) name = "Midnight";
+  const colors = themes[name];
   ["base", "panel", "turq", "code"].forEach((k, i) =>
     document.documentElement.style.setProperty("--" + k, colors[i]),
   );
@@ -284,38 +285,20 @@ function applyLayout(a) {
 applyLayout(readPref("layout", null));
 let autosave = readPref("auto", 0);
 function appearance() {
-  tool("Appearance");
-  const t = choice("Theme", [...Object.keys(themes), "Custom"], theme);
-  t.value = readPref("theme", "Midnight");
-  const c = readPref("custom", themes.Midnight);
-  ["Background", "Panels", "Accent", "Code"].forEach((k, i) => {
-    const a = field(k, "color", c[i]);
-    a.oninput = () => {
-      c[i] = a.value;
-      storePref("custom", c);
-      t.value = "Custom";
-      theme("Custom");
-    };
-  });
-  btn(panelBody, "Toggle minimap", () => {
+  const area = $("layoutTools");
+  area.replaceChildren();
+  $("themeChoice").value = readPref("theme","Midnight");
+  $("autoChoice").value = autosave;
+  btn(area, "Toggle minimap", () => {
     $("map").hidden = !$("map").hidden;
   });
-  btn(panelBody, "Toggle Explorer", () => {
+  btn(area, "Toggle Explorer", () => {
     $("leftGrip").hidden = left.hidden = !left.hidden;
   });
-  btn(panelBody, "Zen mode · F11", zen);
-  const auto = choice(
-    "Auto save · desktop files",
-    ["Off", "1 s", "5 s", "15 s"],
-    (v) => {
-      autosave = parseInt(v) || 0;
-      storePref("auto", autosave);
-    },
-  );
-  auto.value = autosave ? autosave + " s" : "Off";
-  add(panelBody, "h3", "Layouts");
+  btn(area, "Zen mode", () => { $("settingsDialog").close(); zen(); });
+  add(area, "h3", "Layouts");
   const layouts = readPref("layouts", {});
-  btn(panelBody, "Save current layout", async () => {
+  btn(area, "Save current layout", async () => {
     const name = await ask("Layout name", "My workspace", "Save");
     if (name) {
       layouts[name] = layout();
@@ -325,12 +308,30 @@ function appearance() {
     }
   });
   for (const [k, v] of Object.entries(layouts))
-    btn(panelBody, k, () => {
+    btn(area, k, () => {
       applyLayout(v);
       storePref("layout", v);
       appearance();
     });
 }
+for (const name of Object.keys(themes)) $("themeChoice").add(new Option(name,name));
+$("themeChoice").onchange = e => theme(e.target.value);
+$("autoChoice").onchange = e => {
+  autosave = Number(e.target.value);
+  storePref("auto", autosave);
+  for (const d of docs.values()) {
+    clearTimeout(d.autotimer);
+    if (autosave && d.nativeId && !d.shared && d.text !== d.original) documentChanged(d);
+  }
+};
+$("settingsToggle").addEventListener("click",appearance);
+$("resetSettings").addEventListener("click", () => {
+  theme("Midnight");
+  $("autoChoice").value = "0";
+  $("autoChoice").onchange({target:$("autoChoice")});
+  appearance();
+});
+appearance();
 function replaceDoc(d, text) {
   if (!d || !docs.has(d.id)) return;
   recordVersion(d);
@@ -803,6 +804,11 @@ function extensionsTool() {
     }
   };
 }
+glyph.chat = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2zM7 9h10M7 13h7"/></svg>';
+glyph.preset = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7"/></svg>';
+register("Plans", "credit-card", () => openPlans());
+register("Chat", "chat", () => chatChoice());
+register("Presets", "preset", () => presetTool());
 register("AI Assistant", "bot", () => assistantTool());
 register("CrossWork", "users", () => collaborate());
 register("Split editor", "columns-2", split);
@@ -810,19 +816,19 @@ register("Live Preview", "panels-top-left", preview);
 register("Time Machine", "history", timeline);
 register("Focus sessions", "timer", focusTool);
 register("Extension Marketplace", "blocks", extensionsTool);
-register("Appearance", "paintbrush", appearance);
+
 register("Cloud Sync", "cloud", () => syncTool());
 register("Account", "user-round", () => accountTool());
-register("Subscriptions", "credit-card", () => $("showPlans").click());
+
 register("Settings", "settings", () => $("settingsToggle").click());
 Object.assign(commands, {
-  "Autocomplete · Ctrl+Space": autocompleteNow,
+  "Autocomplete": autocompleteNow,
   "New file": newFile,
   "Open folder": () => choose(true),
   "Open file": () => choose(),
   "Save file": () => save(),
-  "Run code · F5": runCode,
-  "Zen mode · F11": zen,
+  "Run code": runCode,
+  "Zen mode": zen,
   "Local History": timeline,
   Diagnostics: () => problemButton.click(),
   "Find and replace": () => $("find").click(),

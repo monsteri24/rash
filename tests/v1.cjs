@@ -13,7 +13,7 @@ const fs = require("node:fs");
     p.on("pageerror", (e) => errors.push(String(e)));
     p.setDefaultTimeout(4000);
     await p.goto("file://" + path.resolve(process.argv[2] || "src/index.html"));
-    await p.click("#sample");
+    await p.evaluate(() => makeDoc("main.rs","fn main() {\n    let languages = [];\n    for language in languages {}\n}"));
     await p.click("#find");
     await p.fill("#query", "language");
     await p.fill("#replacement", "tool");
@@ -53,7 +53,7 @@ const fs = require("node:fs");
     assert.match(await p.inputValue("#editor"), /fn main/);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: example, replace, replace all, undo, line, CRLF export, quick open",
+      "PASS: file, replace, replace all, undo, line, CRLF export, quick open",
     );
   } finally {
     await browser.close();

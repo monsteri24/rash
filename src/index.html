@@ -15,13 +15,13 @@
         ><button id="saveAs">Save as</button>
       </nav>
       <div class="tools">
-        <button id="run">Run · F5</button><button id="palette">Commands</button>
-        <button id="terminalToggle" title="Terminal (Ctrl+`)">Terminal</button
+        <button id="run">Run</button><button id="palette">Commands</button>
+        <button id="terminalToggle" title="Terminal">Terminal</button
         ><button id="gitToggle">Git</button
         ><button id="settingsToggle">Settings</button>
       </div>
       <button id="railToggle" title="Toggle sidebar">☰</button
-      ><span class="version">V2</span>
+      ><span class="version">V3</span>
     </header>
     <main>
       <aside>
@@ -36,9 +36,6 @@
           aria-label="Filter files"
         />
         <div id="files"></div>
-        <div class="sidehelp">
-          Ctrl+P &nbsp; Find file &nbsp; · &nbsp; Ctrl+G &nbsp; Go to line
-        </div>
       </aside>
       <div class="grip" id="leftGrip"></div>
       <section class="workspace">
@@ -51,13 +48,13 @@
         <div id="welcome">
           <div class="welcome-logo">R</div>
           <h1>Rash</h1>
-          <p>Open a project or try a Rust example.</p>
+          <p>Open a project or create a file.</p>
           <div class="startactions">
-            <button id="welcomeNew">New file <kbd>Ctrl+N</kbd></button
-            ><button id="welcomeOpen">Open file <kbd>Ctrl+O</kbd></button
+            <button id="welcomeNew">New file</button
+            ><button id="welcomeOpen">Open file</button
             ><button id="welcomeFolder">
-              Open folder <kbd>Ctrl+Shift+O</kbd></button
-            ><button id="sample">Try example <kbd>main.rs</kbd></button>
+              Open folder</button
+            >
           </div>
         </div>
         <div id="editing" hidden>
@@ -162,12 +159,18 @@ Open a local Git project folder and select Status.</pre>
         <h2>Settings</h2>
         <button id="closeSettings" title="Close settings">×</button>
       </div>
+      <h3>Appearance</h3>
+      <label class="setting-row">Theme<select id="themeChoice"></select></label>
+      <div id="layoutTools"></div>
+      <h3>Editor</h3>
+      <label class="setting-row"><div><strong>Autosave</strong><small>Saved local files only</small></div>
+        <select id="autoChoice"><option value="0">Off</option><option value="1">1 s</option><option value="5">5 s</option><option value="15">15 s</option></select></label>
       <div class="setting-row">
         <div>
           <strong>Editor font size</strong
           ><small>Controls code and line numbers.</small>
         </div>
-        <select id="fontSize">
+        <select id="fontSize" aria-label="Editor font size">
           <option>12</option>
           <option>13</option>
           <option selected>14</option>
@@ -181,7 +184,7 @@ Open a local Git project folder and select Status.</pre>
         <div>
           <strong>Indent size</strong><small>Spaces inserted by Tab.</small>
         </div>
-        <select id="indentSize">
+        <select id="indentSize" aria-label="Indent size">
           <option>2</option>
           <option selected>4</option>
           <option>8</option>
@@ -194,7 +197,7 @@ Open a local Git project folder and select Status.</pre>
       <div class="setting-row">
         <div>
           <strong>Autocomplete</strong
-          ><small>Suggest words with Ctrl+Space.</small>
+          ><small>Suggest words while editing.</small>
         </div>
         <button id="completeButton" class="lock">Pro / Premier</button>
       </div>
@@ -218,16 +221,16 @@ Open a local Git project folder and select Status.</pre>
       <section class="subscription-content">
         <div class="subscription-heading">
           <h1 id="subscriptionTitle">Plans &amp; subscriptions</h1>
-          <p>Find the right workspace for your projects.</p>
+          <p>Choose a plan. Company is available monthly only.</p>
         </div>
         <div
           class="subscription-tabs"
           role="group"
-          aria-label="Plan categories"
+          aria-label="Billing period"
         >
-          <button id="individualPlans" aria-pressed="true">Individual</button>
-          <button id="groupPlans" aria-pressed="false">
-            Family &amp; teams
+          <button id="monthlyPlans" aria-pressed="true">Monthly</button>
+          <button id="yearlyPlans" aria-pressed="false">
+            Yearly
           </button>
         </div>
         <div id="planCards" class="plan-grid"></div>
@@ -275,5 +278,6 @@ Open a local Git project folder and select Status.</pre>
     <script src="vendor.js"></script>
     <script src="studio.js"></script>
     <script src="services.js"></script>
+    <script src="extras.js"></script>
   </body>
 </html>

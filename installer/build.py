@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess,os,sys
 here=Path(__file__).resolve().parent
-stage=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else here.parent.parent/"Rash-V2-Windows"
+stage=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else here.parent.parent/"Rash-V3-Windows"
 os.chdir(here)
 for f in ['Rash.exe','WebView2Loader.dll','Companion/node.exe','Companion/server.cjs','Companion/plans.js','Start-Companion.cmd','THIRD-PARTY.txt','LUE-MINUT.txt']:
     if not (stage/f).is_file(): raise SystemExit('Missing '+f)

@@ -1349,3 +1349,26 @@ aside,
 .plan-card.recommended { outline: 2px solid #42dbe9; outline-offset: -2px; }
 .plan-card.recommended .plan-summary { color: #63e3ef; font-weight: 600; }
 .setting-row:has(#completeButton) { cursor:pointer; }
+#settingsDialog { width:min(510px,95vw); max-height:87vh; overflow:auto }
+#settingsDialog h3 {font-size:12px; color:var(--turq); letter-spacing:.09em; text-transform:uppercase; margin:18px 0 3px}
+#layoutTools {display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+#layoutTools h3 {width:100%;margin:4px 0}
+#layoutTools button {border:1px solid var(--line);font-size:12px}
+#rail button:nth-child(10){margin-top:0}
+#rail button[title="Account"]{margin-top:auto}
+#rail button[title="Plans"]{color:var(--turq);background:#19978919}
+#rail button[title="Plans"]:after{content:"Plans";font-size:10px;margin-top:3px}
+#rail button[title="Plans"]{min-height:49px}
+#rail {scrollbar-width:thin}
+#subscriptions {width:min(1260px,97vw)}
+#planCards:has(.tier-3) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.plan-card-top {flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:54px}
+.plan-name {font-size:20px}
+.plan-summary {min-height:46px}
+.checkout select {display:block;width:100%;padding:9px;margin-top:6px}
+.checkout-total {font-size:19px;color:#7ceae0}
+#content .messages {max-height:42vh;overflow:auto;overflow-wrap:anywhere;user-select:text}
+#content .messages p {padding:8px;background:#1f90861c;border-radius:8px;white-space:pre-wrap}
+#content .messages b {display:block;color:var(--turq);margin-bottom:5px}
+@media(max-width:1060px){#planCards:has(.tier-3){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#planCards,#planCards:has(.tier-3){grid-template-columns:1fr}}
