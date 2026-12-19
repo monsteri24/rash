@@ -1,0 +1,23 @@
+name: Publish Rash V2 installer
+on:
+  push:
+    branches: [main]
+    paths: ['installer/payload/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble and verify Windows installer
+        run: |
+          cat installer/payload/part[0-9] > Rash-V2-Setup.exe
+          echo '92f6b71a9e2617efa725076c281036c22141e5f0cd9d7967d20fa484fc25fcc6  Rash-V2-Setup.exe' | sha256sum --check
+      - name: Publish V2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v2 Rash-V2-Setup.exe --target "$GITHUB_SHA" --title 'Rash V2' --notes 'Windows x64 installer. Requires WebView2 Runtime. Unsigned build.'

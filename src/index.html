@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rash</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="logo">R</span> RASH</div>
+      <nav>
+        <button id="new">New file</button><button id="open">Open file</button
+        ><button id="folder">Open folder</button><button id="save">Save</button
+        ><button id="saveAs">Save as</button>
+      </nav>
+      <div class="tools">
+        <button id="run">Run · F5</button><button id="palette">Commands</button>
+        <button id="terminalToggle" title="Terminal (Ctrl+`)">Terminal</button
+        ><button id="gitToggle">Git</button
+        ><button id="settingsToggle">Settings</button>
+      </div>
+      <button id="railToggle" title="Toggle sidebar">☰</button
+      ><span class="version">V2</span>
+    </header>
+    <main>
+      <aside>
+        <div class="sidehead">
+          EXPLORER <button id="sideNew" title="New file">＋</button>
+        </div>
+        <div id="projectName">OPEN FILES</div>
+        <input
+          id="filter"
+          type="search"
+          placeholder="Filter files"
+          aria-label="Filter files"
+        />
+        <div id="files"></div>
+        <div class="sidehelp">
+          Ctrl+P &nbsp; Find file &nbsp; · &nbsp; Ctrl+G &nbsp; Go to line
+        </div>
+      </aside>
+      <div class="grip" id="leftGrip"></div>
+      <section class="workspace">
+        <div id="tabs" role="tablist"></div>
+        <div class="toolbar">
+          <div class="crumb" id="crumb">Welcome</div>
+          <button id="find" hidden>Find &amp; replace</button
+          ><button id="jump" hidden>Go to line</button>
+        </div>
+        <div id="welcome">
+          <div class="welcome-logo">R</div>
+          <h1>Rash</h1>
+          <p>Open a project or try a Rust example.</p>
+          <div class="startactions">
+            <button id="welcomeNew">New file <kbd>Ctrl+N</kbd></button
+            ><button id="welcomeOpen">Open file <kbd>Ctrl+O</kbd></button
+            ><button id="welcomeFolder">
+              Open folder <kbd>Ctrl+Shift+O</kbd></button
+            ><button id="sample">Try example <kbd>main.rs</kbd></button>
+          </div>
+        </div>
+        <div id="editing" hidden>
+          <div id="gutter" aria-hidden="true"><div id="numbers"></div></div>
+          <div id="surface">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea
+              id="editor"
+              aria-label="Code editor"
+              wrap="off"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+            ></textarea>
+          </div>
+          <canvas width="60" height="500" id="map" title="Minimap"></canvas>
+        </div>
+        <div id="searchbar" hidden>
+          <div>
+            <input
+              id="query"
+              placeholder="Find in file"
+              aria-label="Find in file"
+            /><button id="next">Next</button><span id="matches"></span
+            ><button id="closeSearch" aria-label="Close search">×</button>
+          </div>
+          <div>
+            <input
+              id="replacement"
+              aria-label="Replacement"
+              placeholder="Replace with"
+            /><button id="replace">Replace</button><button id="all">All</button>
+          </div>
+        </div>
+        <div id="bottomPanel" hidden>
+          <div id="bottomGrip" class="grip"></div>
+          <div class="panelbar">
+            <button id="terminalTab" class="selected">Terminal</button
+            ><button id="gitTab">Source Control</button
+            ><span id="workspaceLabel"></span
+            ><button id="hidePanel" title="Close panel">×</button>
+          </div>
+          <div id="terminalPanel" class="panelbody">
+            <pre id="terminalOutput" role="log">
+Open a desktop project folder to run commands. Commands only run when you submit them.</pre>
+            <form id="commandForm">
+              <label for="commandInput" class="prompt">›</label
+              ><input
+                id="commandInput"
+                placeholder="Enter a command"
+                autocomplete="off"
+                spellcheck="false"
+              /><button id="runCommand" type="submit">Run</button
+              ><button id="clearTerminal" type="button">Clear</button>
+            </form>
+          </div>
+          <div id="gitPanel" class="panelbody" hidden>
+            <div class="git-actions">
+              <button data-git="status">Status</button
+              ><button data-git="diff">Changes</button
+              ><button data-git="log">History</button>
+            </div>
+            <pre id="gitOutput" role="status">
+Open a local Git project folder and select Status.</pre>
+          </div>
+        </div>
+      </section>
+      <div class="grip" hidden id="rightGrip"></div>
+      <section id="dock" hidden>
+        <div class="dockhead">
+          <strong id="dockTitle"></strong
+          ><button id="closeDock" aria-label="Close panel">×</button>
+        </div>
+        <div id="content"></div>
+      </section>
+      <div id="rail"></div>
+    </main>
+    <dialog id="modal">
+      <form id="request">
+        <h2 id="modalTitle"></h2>
+        <input id="answer" aria-label="Value" autocomplete="off" /><select
+          id="fileLang"
+          aria-label="Language"
+        ></select>
+        <p id="issue"></p>
+        <div>
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary" id="accept">Create file</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="commandList">
+      <input
+        id="searchCommands"
+        placeholder="Search commands…"
+        aria-label="Search commands"
+      />
+      <div id="matchesList"></div>
+    </dialog>
+    <dialog id="settingsDialog">
+      <div class="settings-head">
+        <h2>Settings</h2>
+        <button id="closeSettings" title="Close settings">×</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <strong>Editor font size</strong
+          ><small>Controls code and line numbers.</small>
+        </div>
+        <select id="fontSize">
+          <option>12</option>
+          <option>13</option>
+          <option selected>14</option>
+          <option>15</option>
+          <option>16</option>
+          <option>18</option>
+          <option>20</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <strong>Indent size</strong><small>Spaces inserted by Tab.</small>
+        </div>
+        <select id="indentSize">
+          <option>2</option>
+          <option selected>4</option>
+          <option>8</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div><strong>Line numbers</strong></div>
+        <input id="lineNumbers" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <div>
+          <strong>Autocomplete</strong
+          ><small>Suggest words with Ctrl+Space.</small>
+        </div>
+        <button id="completeButton" class="lock">Pro / Premier</button>
+      </div>
+      <div class="setting-row">
+        <div><strong>Subscription</strong><small id="activePlan">Free plan</small></div>
+        <button id="showPlans">View plans</button>
+      </div>
+      <div class="settings-foot">
+        <button id="resetSettings">Reset defaults</button
+        ><button id="doneSettings">Done</button>
+      </div>
+    </dialog>
+    <dialog id="subscriptions" aria-labelledby="subscriptionTitle">
+      <div class="subscription-top">
+        <button id="backSettings">← Settings</button>
+        <span class="subscription-brand"><span class="logo">R</span> RASH</span>
+        <button id="closeSubscriptions" aria-label="Close subscriptions">
+          ×
+        </button>
+      </div>
+      <section class="subscription-content">
+        <div class="subscription-heading">
+          <h1 id="subscriptionTitle">Plans &amp; subscriptions</h1>
+          <p>Find the right workspace for your projects.</p>
+        </div>
+        <div
+          class="subscription-tabs"
+          role="group"
+          aria-label="Plan categories"
+        >
+          <button id="individualPlans" aria-pressed="true">Individual</button>
+          <button id="groupPlans" aria-pressed="false">
+            Family &amp; teams
+          </button>
+        </div>
+        <div id="planCards" class="plan-grid"></div>
+        <p class="billing-note">
+          <span class="billing-dot"></span> Plans are assigned by your Companion server. Checkout is a preview only.
+        </p>
+      </section>
+    </dialog>
+    <footer>
+      <span id="status" role="status">Ready</span
+      ><span id="position">Ln 1, Col 1</span
+      ><label
+        >Language
+        <select id="language">
+          <option>Plain Text</option>
+          <option>Rust</option>
+          <option>Thor</option>
+          <option>Python</option>
+          <option>JavaScript</option>
+          <option>TypeScript</option>
+          <option>C</option>
+          <option>C++</option>
+          <option>C#</option>
+          <option>HTML</option>
+          <option>CSS</option>
+          <option>JSON</option>
+          <option>Markdown</option>
+        </select></label
+      ><span>UTF-8</span>
+    </footer>
+    <input type="file" id="filePick" multiple hidden /><input
+      type="file"
+      id="folderPick"
+      webkitdirectory
+      multiple
+      hidden
+    />
+    <script src="syntax.js"></script>
+    <script src="editor.js"></script>
+    <script src="plans.js"></script>
+    <script src="completion.js"></script>
+    <script src="workspace.js"></script>
+    <script src="v1.js"></script>
+    <script src="subscriptions.js"></script>
+    <script src="vendor.js"></script>
+    <script src="studio.js"></script>
+    <script src="services.js"></script>
+  </body>
+</html>

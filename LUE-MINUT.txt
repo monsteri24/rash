@@ -1,0 +1,49 @@
+RASH V2  |  Windows x64 🦅
+
+1. Avaa Rash Windowsin Käynnistä-valikosta.
+   Jätä WebView2Loader.dll samaan kansioon. Vaatii WebView2 Runtimen.
+2. Oikean reunan kuvakkeiden nimet näkyvät hiirellä. Commands avaa myös
+   harvemmin käytetyt työkalut. Ctrl+Shift+P avaa komentovalikon.
+3. New file avaa Rashin oman ikkunan. Valitse esimerkiksi Thor ja kokeile F5.
+
+>thor;
+x name = "Rash"
+Loop tm(3)-
+Write:(Hello /name/)
+end
+
+F5 tukee myös yksittäisiä .py-, .js-, .rs-, .c- ja .cpp-tiedostoja, kun
+python, node, rustc, gcc tai g++ on PATHissa. Käytä vain luotettua koodia.
+HTML ja CSS avautuvat esikatseluun. Avaa projektiin liittyvät CSS- ja
+JS-tiedostot välilehdille. JS on oletuksena pois. Ulkoiset resurssit ja
+monimutkaiset verkkosovellukset eivät kuulu esikatselun piiriin.
+F11 avaa Zen-tilan. Esc palauttaa näkymän. Appearance sisältää värit,
+automaattitallennuksen ja asettelut. Vedä paneelien reunoista.
+Time Machine säilyttää avointen välilehtien viimeiset enintään 60 versiota
+muistissa rajatusti. Sulkeminen poistaa historian. Tee erilliset varmuuskopiot.
+
+VALINNAINEN COMPANION
+Avaa Käynnistä-valikosta Rash Companion ja jätä ikkuna auki. Valitse Account, säilytä
+http://127.0.0.1:4782 ja luo paikallinen kokeilutili. Sulje palvelu Ctrl+C.
+Käytä omaa erillistä testisalasanaa. Palvelin tallentaa tunnustiedot ja
+tiedostokopiot käyttäjän .rash-service-kansioon. Tiedostot ovat selväkielisiä.
+Cloud Sync siirtää käsin yhden tilikohtaisen kopion. Upload korvaa edellisen.
+CrossWork jakaa yhden tiedoston. Kokeile avaamalla kaksi Rash-ikkunaa.
+Toisessa ikkunassa kirjaudu samalle palvelimelle ja liity kutsukoodilla.
+Koodin saaneet voivat muokata tiedostoa. Huone poistuu 24 tunnissa tai
+palvelun sammuessa. Tallenna työ käsin. Yhteismuokkaus keskeyttää autosaven.
+
+AI Assistant vaatii Ollaman ja asennetun mallin palvelinkoneella.
+Valitse Load models. Tarkista ehdotukset ennen hyväksyntää. Agent mode voi
+lähettää kaikki avoimet tiedostot. Älä lähetä salaisuuksia.
+Discord Rich Presence vaatii oman sovellustunnuksen (DISCORD_CLIENT_ID)
+ja Discordin työpöytäsovelluksen. Commands → Discord Rich Presence.
+Automatic updates tarkistaa palvelimelle määritetyn version. Asennus käsin.
+Maksunäkymä on esikatselu, joka ei ota vastaan maksutietoja eikä veloita.
+Extension Marketplace on paikallinen katkelmavalikoima ja JSON-tuonti.
+
+Kokeiluversio. Ohjelmaa ei ole allekirjoitettu tai käynnistetty Windowsissa.
+
+Tilaus määräytyy Companion-tilin mukaan. Ilman tilausta käytössä on Free.
+Pro sisältää AI Assistantin, Cloud Syncin ja automaattisen täydennyksen
+(Ctrl+Space). CrossWork vaatii Premierin. Lukittu toiminto avaa tilauslistan.
